@@ -366,10 +366,22 @@ function vCyl(rt, rb, h, mat, z) {
   return m;
 }
 
-// 激光底座
-lidarGroup.add(vCyl(0.22, 0.26, 0.12, matBase, 0.06));
-// 激光主体
-lidarGroup.add(vCyl(0.20, 0.22, 0.35, matBody, 0.295));
+// 激光下半部分 — 正方体（底座 + 主体合并）
+const lCube = new THREE.Mesh(
+  new THREE.BoxGeometry(0.40, 0.40, 0.47),
+  matBody
+);
+lCube.position.z = 0.295; // 0.06 + 0.47/2 = 0.295
+lCube.castShadow = true;
+lidarGroup.add(lCube);
+
+// 正方体边框线（增强立体感）
+const lCubeEdges = new THREE.LineSegments(
+  new THREE.EdgesGeometry(lCube.geometry),
+  new THREE.LineBasicMaterial({ color: 0x4a4e60, transparent: true, opacity: 0.5 })
+);
+lCubeEdges.position.copy(lCube.position);
+lidarGroup.add(lCubeEdges);
 // 激光头部（发光旋转头）
 lidarGroup.add(vCyl(0.16, 0.20, 0.20, matHead, 0.57));
 
@@ -402,10 +414,10 @@ lDomeRing.rotation.x = Math.PI / 2; // 使环在 XY 平面上（水平）
 lDomeRing.position.z = 0.63;
 lidarGroup.add(lDomeRing);
 
-// 黄色条纹（左右两侧 = Y 方向，帮助观察 Roll）
-const ls1 = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.04, 0.25), matStripe);
+// 黄色条纹（Y± 正方体侧面上，帮助观察 Roll）
+const ls1 = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.04, 0.30), matStripe);
 ls1.position.set(0, 0.205, 0.35); lidarGroup.add(ls1);
-const ls2 = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.04, 0.25), matStripe);
+const ls2 = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.04, 0.30), matStripe);
 ls2.position.set(0, -0.205, 0.35); lidarGroup.add(ls2);
 
 // 激光扫描平面（水平面 = XY 平面，Z 朝上时不需要旋转）
@@ -586,4 +598,3 @@ animate();
 </script>
 </body>
 </html>
-
